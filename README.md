@@ -47,6 +47,18 @@ NVIDIAドライバー更新やWindows Updateで `DeviceDesc` が `RTX 5060 Ti` �
 
 ---
 
+
+### ④ Engine.ini による UI フラグ直接解放（レジストリ偽装が効かない場合）
+NTEのアップデート等でレジストリ偽装のみでは項目が出ない場合、`%LOCALAPPDATA%\HT\Saved*\Config\Windows\Engine.ini` に以下を記述して読み取り専用にし、ゲーム内の総合プリセットを「最高（Extreme）」以上に設定します。
+```ini
+[SystemSettings]
+UI.ShowLumenSettings=1
+UI.ShowRayTracingSettings=1
+UI.ShowFullRayTracingSettings=1
+```
+
+---
+
 ## 2. レジストリ変更のロールバック（元に戻す）手順
 
 元の `NVIDIA GeForce RTX 5060 Ti` 表記へ戻したい場合は、以下のいずれかの方法で復元できます（いずれの場合も**最後にPCの再起動**が必要です）。
