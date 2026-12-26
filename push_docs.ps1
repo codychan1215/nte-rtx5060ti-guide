@@ -1,6 +1,5 @@
-﻿param([switch]$NoEdit)
-Set-Location $PSScriptRoot
-if (-not $NoEdit) { Start-Process notepad.exe "$PSScriptRoot\README.md" -Wait }
-git add README.md
-git commit -m "docs: update NTE RTX 5060 Ti path tracing guide ($(Get-Date -Format 'yyyy-MM-dd HH:mm'))"
-git push
+﻿Set-Location "C:\tool\nte-rtx5060ti-guide"
+git pull origin main
+git add README.md push_docs.ps1
+git commit -m "docs: add startup auto-fix scheduled task guide for RTX 5070 spoof"
+git push origin main
