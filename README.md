@@ -40,6 +40,13 @@ foreach (key in pciKeys) {
 
 ---
 
+
+### ③ PC起動時の自動修復タスク登録（ドライバー更新対策）
+NVIDIAドライバー更新やWindows Updateで `DeviceDesc` が `RTX 5060 Ti` に戻った場合でも、次回PC起動時に自動で `RTX 5070` へ再書き換えするタスクを登録済みです（`C:\Scripts\Fix-NteGpuName.ps1` / タスク名: `AutoFix_NTE_RTX5070`）。
+* 解除コマンド: `Unregister-ScheduledTask -TaskName "AutoFix_NTE_RTX5070" -Confirm:$false`
+
+---
+
 ## 2. レジストリ変更のロールバック（元に戻す）手順
 
 元の `NVIDIA GeForce RTX 5060 Ti` 表記へ戻したい場合は、以下のいずれかの方法で復元できます（いずれの場合も**最後にPCの再起動**が必要です）。
