@@ -11,21 +11,21 @@ NTEはGPUのデバイス名（`DeviceDesc`）を判定して、RTX 5070 / 4080 �
 ### ① PowerShell による自動バックアップ ＆ 書き換え（管理者権限）
 ```powershell
 # 1. 念のためPCIレジストリのバックアップを保存
-reg export "HKLM\SYSTEM\CurrentControlSet\Enum\PCI" "\$env:USERPROFILE\Desktop\pci_backup.reg" /y
+reg export "HKLM\SYSTEM\CurrentControlSet\Enum\PCI" "$env:USERPROFILE\Desktop\pci_backup.reg" /y
 
 # 2. NVIDIA GPUのDeviceDescを検索して表示（対象キーの確認）
-\$pciKeys = Get-ChildItem "HKLM:\SYSTEM\CurrentControlSet\Enum\PCI" -Recurse -ErrorAction SilentlyContinue |
-           Where-Object { \$_.GetValue("DeviceDesc") -match "RTX 5060 Ti" }
+$pciKeys = Get-ChildItem "HKLM:\SYSTEM\CurrentControlSet\Enum\PCI" -Recurse -ErrorAction SilentlyContinue |
+           Where-Object { $_.GetValue("DeviceDesc") -match "RTX 5060 Ti" }
 
-foreach (key in pciKeys) {
-    current = key.GetValue("DeviceDesc")
-    Write-Host "対象キー: (key.PSPath)" -ForegroundColor Cyan
-    Write-Host "現在の値: \$current" -ForegroundColor Yellow
+foreach ($key in $pciKeys) {
+    $current = $key.GetValue("DeviceDesc")
+    Write-Host "対象キー: $($key.PSPath)" -ForegroundColor Cyan
+    Write-Host "現在の値: $current" -ForegroundColor Yellow
 
     # 前半の @oemXX.inf,%nvidia_dev.XXXX%; 部分を維持し、後半のGPU名のみ RTX 5070 へ置換
-    newValue = current -replace ";NVIDIA GeForce RTX 5060 Ti.*", ";NVIDIA GeForce RTX 5070"
-    Set-ItemProperty -Path key.PSPath -Name "DeviceDesc" -Value newValue
-    Write-Host "変更後の値: \$newValue" -ForegroundColor Green
+    $newValue = $current -replace ";NVIDIA GeForce RTX 5060 Ti.*", ";NVIDIA GeForce RTX 5070"
+    Set-ItemProperty -Path $key.PSPath -Name "DeviceDesc" -Value $newValue
+    Write-Host "変更後の値: $newValue" -ForegroundColor Green
 }
 ```
 ※ 実行後、**PCを再起動**すると設定が反映されます。
@@ -41,9 +41,9 @@ foreach (key in pciKeys) {
 ---
 
 
-### ③ PC起動時の自動修復タスク登録（ドライバー更新対策）
-NVIDIAドライバー更新やWindows Updateで `DeviceDesc` が `RTX 5060 Ti` に戻った場合でも、次回PC起動時に自動で `RTX 5070` へ再書き換えするタスクを登録済みです（`C:\Scripts\Fix-NteGpuName.ps1` / タスク名: `AutoFix_NTE_RTX5070`）。
-* 解除コマンド: `Unregister-ScheduledTask -TaskName "AutoFix_NTE_RTX5070" -Confirm:$false`
+### ③ ドライバー更新対策（更新後の再実行）
+NVIDIAドライバー更新やWindows Updateで `DeviceDesc` が `RTX 5060 Ti` に戻った場合は、上記①のスクリプトを再実行して `RTX 5070` へ戻します。
+※ 2026-12-29 時点では、本機に自動修復タスク（`AutoFix_NTE_RTX5070`）やスクリプト（`C:\Scripts\Fix-NteGpuName.ps1`）は登録・実在していません。
 
 ---
 
@@ -68,14 +68,14 @@ UI.ShowFullRayTracingSettings=1
 
 ```powershell
 # 書き換えた DeviceDesc (RTX 5070 / 5080) を元の RTX 5060 Ti に復元
-\$pciKeys = Get-ChildItem "HKLM:\SYSTEM\CurrentControlSet\Enum\PCI" -Recurse -ErrorAction SilentlyContinue |
-           Where-Object { \$_.GetValue("DeviceDesc") -match "nvidia_dev\..*;NVIDIA GeForce RTX 50(70|80)" }
+$pciKeys = Get-ChildItem "HKLM:\SYSTEM\CurrentControlSet\Enum\PCI" -Recurse -ErrorAction SilentlyContinue |
+           Where-Object { $_.GetValue("DeviceDesc") -match "nvidia_dev\..*;NVIDIA GeForce RTX 50(70|80)" }
 
-foreach (key in pciKeys) {
-    current = key.GetValue("DeviceDesc")
-    restoredValue = current -replace ";NVIDIA GeForce RTX 50(70|80).*", ";NVIDIA GeForce RTX 5060 Ti"
-    Set-ItemProperty -Path key.PSPath -Name "DeviceDesc" -Value restoredValue
-    Write-Host "復元完了: \$restoredValue" -ForegroundColor Green
+foreach ($key in $pciKeys) {
+    $current = $key.GetValue("DeviceDesc")
+    $restoredValue = $current -replace ";NVIDIA GeForce RTX 50(70|80).*", ";NVIDIA GeForce RTX 5060 Ti"
+    Set-ItemProperty -Path $key.PSPath -Name "DeviceDesc" -Value $restoredValue
+    Write-Host "復元完了: $restoredValue" -ForegroundColor Green
 }
 ```
 
