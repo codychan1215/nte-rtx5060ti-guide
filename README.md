@@ -11,7 +11,9 @@ NTEはGPUのデバイス名（`DeviceDesc`）を判定して、RTX 5070 / 4080 �
 ### ① PowerShell による自動バックアップ ＆ 書き換え（管理者権限）
 ```powershell
 # 1. 念のためPCIレジストリのバックアップを保存
-reg export "HKLM\SYSTEM\CurrentControlSet\Enum\PCI" "$env:USERPROFILE\Desktop\pci_backup.reg" /y
+# ※ 本機はデスクトップが OneDrive へリダイレクト済み（C:\Users\kouji\Desktop は不在）。
+#    実デスクトップは [Environment]::GetFolderPath('Desktop') = C:\Users\kouji\OneDrive\デスクトップ
+reg export "HKLM\SYSTEM\CurrentControlSet\Enum\PCI" "$([Environment]::GetFolderPath('Desktop'))\pci_backup.reg" /y
 
 # 2. NVIDIA GPUのDeviceDescを検索して表示（対象キーの確認）
 $pciKeys = Get-ChildItem "HKLM:\SYSTEM\CurrentControlSet\Enum\PCI" -Recurse -ErrorAction SilentlyContinue |
@@ -80,8 +82,8 @@ foreach ($key in $pciKeys) {
 ```
 
 ### 方法B：取得済みのバックアップファイル（`.reg`）から復元する
-手順1でデスクトップに保存したバックアップファイルを使用して復元します。
-1. エクスプローラーで `デスクトップ\pci_backup.reg` をダブルクリック（または管理者PowerShellで `reg import "$env:USERPROFILE\Desktop\pci_backup.reg"` を実行）。
+手順1でデスクトップに保存したバックアップファイルを使用して復元します（2026-12-30 実測：デスクトップに `pci_backup.reg` は存在しない。未保存の場合は手順1のエクスポートを再実行が必要）。
+1. エクスプローラーで実デスクトップ（`C:\Users\kouji\OneDrive\デスクトップ`）の `pci_backup.reg` をダブルクリック（または管理者PowerShellで `reg import "$([Environment]::GetFolderPath('Desktop'))\pci_backup.reg"` を実行）。
 2. 確認ダイアログで「はい」を選択し、**PCを再起動**する。
 
 ### 方法C：デバイスマネージャーからハードウェア再認識させる
@@ -134,3 +136,10 @@ foreach ($key in $pciKeys) {
 
 * **通信瞬断による画面硬直（フリーズ）対策（有線LAN環境）**:
   * 有線LAN接続中にバックグラウンドの Wi-Fi アダプター（Intel AX210 等）が内部エラー（Event 5005/5002）で再起動すると、ルーティング再計算によりゲーム画面が一時停止することがあるため、不要な Wi-Fi アダプターを無効化し、有線LANの省電力機能（EEE / グリーンイーサネット）をオフにする。
+
+---
+
+## 6. 本リポジトリの文書更新スクリプト（push_docs.ps1）
+
+* `push_docs.ps1`（5行）は、本ディレクトリで `git pull origin main` → `git add README.md push_docs.ps1` → `git commit` → `git push origin main` を順に実行する。
+* 用途：本 README を編集した後に `.\push_docs.ps1` を実行すると、変更を GitHub（origin/main）へ反映できる。
